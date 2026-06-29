@@ -1,0 +1,440 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Perfect Day">
+<meta name="theme-color" content="#080C16">
+<title>Perfect Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#080C16;
+    --bg-2:#0C1426;
+    --surface:#101A30;
+    --card-top:#1B2A47;
+    --card-bot:#13203A;
+    --card2-top:#22335400;
+    --border:#27395A;
+    --border-lit:#3B527C;
+    --gold:#F2C14E;
+    --gold-hi:#FFD66B;
+    --gold-deep:#C9962E;
+    --blue:#4C9AFF;
+    --blue-hi:#7CB8FF;
+    --blue-deep:#2B6CB0;
+    --blue-glow:rgba(76,154,255,.28);
+    --text:#EAF1FB;
+    --muted:#8FA0BE;
+    --muted-2:#5E6F8E;
+    --track:#1A2740;
+    --font-d:'Space Grotesk',system-ui,sans-serif;
+    --font-b:'Inter',system-ui,sans-serif;
+    --elev:0 12px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+    --elev-sm:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  #app{
+    font-family:var(--font-b);color:var(--text);
+    background:
+      radial-gradient(900px 460px at 50% -8%, var(--blue-glow), transparent 62%),
+      radial-gradient(700px 380px at 88% 8%, rgba(242,193,78,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg-2),var(--bg) 40%);
+    max-width:440px;margin:0 auto;min-height:100vh;padding:18px 16px 112px;
+  }
+  .eyebrow{font-family:var(--font-d);letter-spacing:.18em;font-size:10px;font-weight:600;color:var(--blue-hi);text-transform:uppercase;}
+  .muted{color:var(--muted);}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .topbar h1{font-family:var(--font-d);font-size:21px;font-weight:700;margin:2px 0 0;letter-spacing:.01em;
+    background:linear-gradient(120deg,#fff,#cfe0ff 60%,var(--blue-hi));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .streak{display:flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 12px;
+    background:linear-gradient(160deg,var(--card-top),var(--card-bot));border:1px solid var(--border-lit);box-shadow:var(--elev-sm);}
+  .streak .flame{font-size:16px;}
+  .streak .num{font-family:var(--font-d);font-weight:700;font-size:16px;color:var(--gold-hi);line-height:1;}
+  .streak .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;line-height:1;margin-top:2px;}
+
+  .datenav{display:flex;align-items:center;justify-content:space-between;border-radius:14px;padding:7px;margin-bottom:14px;
+    background:linear-gradient(165deg,var(--card-top),var(--card-bot));border:1px solid var(--border);box-shadow:var(--elev-sm);}
+  .datenav button{background:none;border:none;color:var(--blue-hi);font-size:22px;width:42px;height:38px;border-radius:10px;cursor:pointer;}
+  .datenav button:active{background:rgba(76,154,255,.12);}
+  .datenav .dlabel{text-align:center;}
+  .datenav .dlabel .d1{font-family:var(--font-d);font-weight:600;font-size:15px;}
+  .datenav .dlabel .d2{font-size:11px;color:var(--muted);}
+  .datenav .today-pill{font-size:10px;color:var(--blue-hi);border:1px solid var(--blue-deep);border-radius:999px;padding:2px 8px;margin-left:7px;cursor:pointer;}
+
+  .hero{border-radius:18px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,var(--card-top),var(--card-bot));border:1px solid var(--border-lit);box-shadow:var(--elev);}
+  .hero:before{content:"";position:absolute;top:-40%;right:-20%;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,var(--blue-glow),transparent 70%);pointer-events:none;}
+  .hero .identity{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45;position:relative;}
+  .hero .identity b{color:var(--text);font-weight:600;}
+  .hero-row{display:flex;align-items:center;gap:16px;position:relative;}
+  .ring-wrap{position:relative;width:98px;height:98px;flex:0 0 auto;}
+  .ring-wrap svg{transform:rotate(-90deg);filter:drop-shadow(0 0 6px rgba(242,193,78,.25));}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-center .score{font-family:var(--font-d);font-weight:700;font-size:27px;line-height:1;}
+  .ring-center .of{font-size:11px;color:var(--muted);margin-top:1px;}
+  .hero-meta{flex:1;}
+  .hero-meta .status{font-family:var(--font-d);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-hi);}
+  .hero-meta .status.closed{color:var(--gold);}
+  .hero-meta .pct{font-family:var(--font-d);font-size:15px;font-weight:600;margin-top:3px;}
+  .stamp{margin-top:11px;display:inline-block;font-family:var(--font-d);font-weight:700;letter-spacing:.08em;
+    font-size:12px;text-transform:uppercase;padding:6px 13px;border-radius:8px;border:1px dashed var(--muted-2);color:var(--muted);}
+  .stamp.won{border-style:solid;border-color:var(--gold-deep);color:var(--gold-hi);background:rgba(242,193,78,.1);box-shadow:0 0 18px rgba(242,193,78,.12);}
+  .stamp.perfect{border-color:var(--gold);color:#080C16;background:linear-gradient(135deg,var(--gold-hi),var(--gold));box-shadow:0 0 24px rgba(242,193,78,.4);}
+
+  .gate{margin-bottom:18px;border-radius:16px;overflow:hidden;border:1px solid var(--border-lit);
+    background:linear-gradient(160deg,var(--card-top),var(--card-bot));box-shadow:var(--elev-sm);}
+  .gate-top{padding:11px 14px 4px;}
+  .gate-top .lbl{font-family:var(--font-d);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-hi);}
+  .gate-row{display:flex;align-items:center;gap:13px;padding:8px 14px 14px;cursor:pointer;user-select:none;}
+  .gate-row .t{flex:1;}
+  .gate-row .t .q{font-family:var(--font-d);font-weight:600;font-size:16px;}
+  .gate-row .t .s{font-size:12px;color:var(--muted);margin-top:3px;}
+  .gate.on{border-color:var(--gold-deep);background:linear-gradient(150deg,rgba(242,193,78,.18),rgba(242,193,78,.05));box-shadow:0 0 30px rgba(242,193,78,.14),var(--elev-sm);}
+
+  .section{margin-bottom:16px;}
+  .section h2{font-family:var(--font-d);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 8px 4px;display:flex;justify-content:space-between;}
+  .section h2 .cnt{color:var(--blue-hi);}
+  .rows{border-radius:14px;overflow:hidden;border:1px solid var(--border);
+    background:linear-gradient(170deg,var(--card-top),var(--card-bot));box-shadow:var(--elev-sm);}
+  .row{display:flex;align-items:center;gap:13px;padding:13px 14px;cursor:pointer;user-select:none;border-top:1px solid var(--border);transition:background .12s;}
+  .row:first-child{border-top:none;}
+  .row:active{background:rgba(76,154,255,.07);}
+  .row .q{flex:1;font-size:14.5px;line-height:1.25;}
+  .row.done .q{color:var(--gold-hi);}
+  .locked .row,.locked .gate-row,.locked .num-row{cursor:default;}
+  .locked .row:active{background:none;}
+
+  .cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--border-lit);flex:0 0 auto;display:flex;align-items:center;justify-content:center;transition:all .15s;background:rgba(0,0,0,.2);}
+  .cb svg{width:15px;height:15px;opacity:0;transform:scale(.5);transition:all .15s;}
+  .on .cb,.done .cb{background:linear-gradient(135deg,var(--gold-hi),var(--gold));border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,193,78,.14),0 0 14px rgba(242,193,78,.3);}
+  .on .cb svg,.done .cb svg{opacity:1;transform:scale(1);}
+  .gate-row .cb{width:30px;height:30px;}
+
+  .num-row{display:flex;align-items:center;gap:13px;padding:11px 14px;border-top:1px solid var(--border);}
+  .num-row .q{flex:1;font-size:14.5px;}
+  .num-row .q .tgt{font-size:11px;color:var(--muted);display:block;margin-top:2px;}
+  .num-row.hit .q{color:var(--gold-hi);}
+  .stepper{display:flex;align-items:center;background:rgba(0,0,0,.35);border:1px solid var(--border-lit);border-radius:10px;overflow:hidden;}
+  .stepper button{width:38px;height:38px;background:none;border:none;color:var(--blue-hi);font-size:20px;font-family:var(--font-d);cursor:pointer;}
+  .stepper button:active{background:rgba(76,154,255,.14);}
+  .stepper .val{min-width:34px;text-align:center;font-family:var(--font-d);font-weight:700;font-size:17px;}
+  .num-row.hit .stepper{border-color:var(--gold-deep);}
+  .num-row.hit .val{color:var(--gold-hi);}
+  .num-row.hit .stepper button{color:var(--gold);}
+
+  .btnstack{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+  .closeout{width:100%;padding:16px;border-radius:14px;border:none;font-family:var(--font-d);font-weight:700;
+    font-size:15px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:#080C16;box-shadow:0 10px 26px rgba(242,193,78,.28);}
+  .closeout:active{transform:translateY(1px);}
+  .btn-blue{width:100%;padding:15px;border-radius:14px;font-family:var(--font-d);font-weight:700;font-size:14px;
+    letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+    background:linear-gradient(160deg,var(--card-top),var(--card-bot));color:var(--blue-hi);border:1px solid var(--blue-deep);box-shadow:var(--elev-sm);}
+  .btn-blue:active{transform:translateY(1px);}
+  .lockbar{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:13px;margin-bottom:14px;
+    background:linear-gradient(160deg,rgba(76,154,255,.12),rgba(76,154,255,.04));border:1px solid var(--blue-deep);}
+  .lockbar .ic{font-size:17px;}
+  .lockbar .tx{flex:1;font-size:12.5px;color:var(--blue-hi);line-height:1.4;}
+
+  .tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(8,12,22,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);display:flex;max-width:440px;margin:0 auto;padding:8px 0 14px;}
+  .tabbar button{flex:1;background:none;border:none;color:var(--muted);font-family:var(--font-b);font-size:11px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;}
+  .tabbar button.active{color:var(--gold);}
+  .tabbar .ico{font-size:18px;}
+
+  .hcard{border-radius:13px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:13px;cursor:pointer;
+    background:linear-gradient(165deg,var(--card-top),var(--card-bot));border:1px solid var(--border);box-shadow:var(--elev-sm);}
+  .hcard:active{border-color:var(--blue-deep);}
+  .hdot{width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-d);font-weight:700;font-size:13px;border:1px solid var(--border-lit);color:var(--muted);background:rgba(0,0,0,.25);}
+  .hdot.won{background:rgba(242,193,78,.12);border-color:var(--gold-deep);color:var(--gold-hi);}
+  .hdot.perfect{background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:#080C16;border-color:var(--gold);}
+  .hcard .hmeta{flex:1;}
+  .hcard .hmeta .hd1{font-family:var(--font-d);font-weight:600;font-size:14px;}
+  .hcard .hmeta .hd2{font-size:11px;color:var(--muted);margin-top:2px;}
+  .hcard .harrow{color:var(--blue-hi);font-size:18px;}
+
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat{border-radius:13px;padding:14px;background:linear-gradient(165deg,var(--card-top),var(--card-bot));border:1px solid var(--border);box-shadow:var(--elev-sm);}
+  .stat .v{font-family:var(--font-d);font-weight:700;font-size:24px;color:var(--gold-hi);line-height:1;}
+  .stat .v.plain{color:var(--blue-hi);}
+  .stat .k{font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;}
+  .barrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .barrow .bl{font-size:12px;width:46%;color:var(--muted);}
+  .bartrack{flex:1;height:8px;background:var(--track);border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5);}
+  .barfill{height:100%;background:linear-gradient(90deg,var(--blue-deep),var(--gold-hi));border-radius:99px;}
+  .barrow .bv{font-family:var(--font-d);font-size:12px;color:var(--text);width:34px;text-align:right;}
+
+  .panel{border-radius:14px;padding:16px;margin-bottom:14px;background:linear-gradient(165deg,var(--card-top),var(--card-bot));border:1px solid var(--border);box-shadow:var(--elev-sm);}
+  .panel h3{font-family:var(--font-d);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-hi);margin:0 0 12px;}
+  .btn{width:100%;padding:13px;border-radius:11px;border:1px solid var(--blue-deep);background:rgba(76,154,255,.08);color:var(--blue-hi);
+    font-family:var(--font-d);font-weight:600;font-size:13px;cursor:pointer;}
+  .btn:active{background:rgba(76,154,255,.16);}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:13px;line-height:1.5;}
+  .empty .big{font-size:30px;display:block;margin-bottom:10px;}
+
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:linear-gradient(160deg,var(--card-top),var(--card-bot));border:1px solid var(--blue-deep);color:var(--blue-hi);font-family:var(--font-d);font-weight:600;
+    font-size:13px;padding:11px 18px;border-radius:11px;transition:all .3s;z-index:50;max-width:90%;text-align:center;box-shadow:var(--elev);}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #toast.gold{border-color:var(--gold-deep);color:var(--gold-hi);}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
+  *:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+</style>
+
+<div id="app">
+  <div class="topbar">
+    <div><div class="eyebrow">The Identity &amp; Action Log</div><h1>Perfect Day</h1></div>
+    <div class="streak"><span class="flame">🔥</span>
+      <div><div class="num" id="streakNum">0</div><div class="lbl">Day streak</div></div></div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<div class="tabbar">
+  <button id="tab-log" class="active" onclick="setTab('log')"><span class="ico">✓</span>Log</button>
+  <button id="tab-history" onclick="setTab('history')"><span class="ico">▦</span>History</button>
+  <button id="tab-review" onclick="setTab('review')"><span class="ico">★</span>Review</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const KEY='dwb-perfect-day-v1';
+const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#080C16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const GATE={id:'top3',q:'Executed today\'s TOP THREE?',s:'The three that had to get done. This is the day.'};
+const SECTIONS=[
+  {name:'Foundation', items:[
+    {id:'bed',q:'In bed before midnight last night?'},
+    {id:'workout',q:'Morning workout completed?'},
+    {id:'meditation',q:'5-min meditation done?'},
+    {id:'read',q:'Read 10 pages?'},
+  ]},
+  {name:'Faith &amp; Family', items:[
+    {id:'thanks',q:'Gave thanks to God?'},
+    {id:'girls',q:'30 mins phone-free with the girls?'},
+    {id:'sunny_time',q:'30 mins phone-free with Sunny?'},
+    {id:'sunny_appr',q:'Showed explicit appreciation to Sunny?'},
+  ]},
+  {name:'DWB Execution', items:[
+    {id:'bizplan',q:'Read business plan this morning?'},
+    {id:'appointments',q:'Appointments run today',type:'num',target:5},
+    {id:'linkedin',q:'LinkedIn outbound actions',type:'num',target:20},
+    {id:'metrics',q:'Updated my metrics / numbers?'},
+  ]},
+  {name:'Leadership &amp; Duplication', items:[
+    {id:'step3',q:'Did a Step 3 with an agent today?'},
+    {id:'vision',q:'Sold the dream and vision to the team today?'},
+  ]},
+  {name:'Night Close-Out', items:[
+    {id:'preplan',q:'Pre-planned tomorrow\'s full day in my logbook?'},
+    {id:'wrote_top3',q:'Wrote down tomorrow\'s TOP THREE in my logbook?'},
+  ]},
+];
+const SCORED=SECTIONS.flatMap(s=>s.items);
+const TOTAL=SCORED.length;
+
+let DATA={version:1,days:{}};
+let tab='log';
+let currentDate=todayStr();
+let editing=false;
+
+function todayStr(){return fmtKey(new Date());}
+function fmtKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseKey(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function shiftDate(s,n){const d=parseKey(s);d.setDate(d.getDate()+n);return fmtKey(d);}
+
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw)DATA=JSON.parse(raw);}
+  catch(e){DATA={version:1,days:{}};}
+  if(!DATA.days)DATA.days={};
+  render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA));}catch(e){toast('Could not save here. Host it to save.');}}
+
+function blankDay(){const d={checks:{},nums:{},closed:false};
+  SCORED.forEach(i=>{if(i.type==='num')d.nums[i.id]=0;else d.checks[i.id]=false;});
+  d.checks[GATE.id]=false;return d;}
+function getDay(k){if(!DATA.days[k])DATA.days[k]=blankDay();return DATA.days[k];}
+
+function dayScore(day){let n=0;SCORED.forEach(i=>{
+  if(i.type==='num'){if((day.nums[i.id]||0)>=i.target)n++;}else if(day.checks[i.id])n++;});return n;}
+function isWon(day){return !!day.checks[GATE.id];}
+function isPerfect(day){return isWon(day)&&dayScore(day)===TOTAL;}
+function isLocked(day){return day.closed&&!editing;}
+
+function computeStreak(){let s=0;let cur=todayStr();
+  if(!(DATA.days[cur]&&isWon(DATA.days[cur])))cur=shiftDate(cur,-1);
+  while(DATA.days[cur]&&isWon(DATA.days[cur])){s++;cur=shiftDate(cur,-1);}return s;}
+
+function toggle(id){const day=getDay(currentDate);
+  if(isLocked(day)){toast('🔒 Day is locked. Unlock to edit.');return;}
+  day.checks[id]=!day.checks[id];save();render();}
+function step(id,delta){const day=getDay(currentDate);
+  if(isLocked(day)){toast('🔒 Day is locked. Unlock to edit.');return;}
+  day.nums[id]=Math.max(0,(day.nums[id]||0)+delta);save();render();}
+
+function closeOut(){const day=getDay(currentDate);day.closed=true;editing=false;save();
+  if(isPerfect(day))toast('★ PERFECT DAY. 16 of 16. Chain unbroken.',true);
+  else if(isWon(day))toast('Day won. TOP THREE done. 🔥',true);
+  else toast('Logged. Tomorrow we go gold.');render();}
+function unlock(){editing=true;render();toast('Unlocked. Edit freely, then lock it back.');}
+function lockDay(){editing=false;save();render();toast('🔒 Locked.');}
+
+function goDate(n){currentDate=shiftDate(currentDate,n);editing=false;render();}
+function goToday(){currentDate=todayStr();editing=false;render();}
+function openDay(k){currentDate=k;editing=false;setTab('log');}
+
+function setTab(t){tab=t;['log','history','review'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===t));render();}
+function render(){document.getElementById('streakNum').textContent=computeStreak();
+  const v=document.getElementById('view');
+  v.innerHTML=tab==='log'?renderLog():tab==='history'?renderHistory():renderReview();}
+
+function renderLog(){
+  const day=getDay(currentDate);
+  const locked=isLocked(day);
+  const score=dayScore(day),pct=Math.round(score/TOTAL*100);
+  const won=isWon(day),perfect=isPerfect(day);
+  const C=2*Math.PI*42,off=C-(score/TOTAL)*C;
+  const dObj=parseKey(currentDate),isToday=currentDate===todayStr();
+  const wd=dObj.toLocaleDateString('en-US',{weekday:'long'});
+  const md=dObj.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+
+  let stamp=perfect?'<span class="stamp perfect">★ Perfect Day</span>'
+    :won?'<span class="stamp won">Day Won</span>'
+    :'<span class="stamp">Win your TOP THREE</span>';
+  let statusTxt=!day.closed?'In progress':(locked?'🔒 Closed · locked':'Closed · editing');
+
+  let html=`
+  <div class="datenav">
+    <button onclick="goDate(-1)" aria-label="Previous day">‹</button>
+    <div class="dlabel"><div class="d1">${isToday?'Today':wd}</div>
+      <div class="d2">${md}${isToday?'':' · '+wd}${!isToday?'<span class="today-pill" onclick="goToday()">Today</span>':''}</div></div>
+    <button onclick="goDate(1)" aria-label="Next day" ${currentDate>=todayStr()?'style="opacity:.25;pointer-events:none"':''}>›</button>
+  </div>
+  <div class="hero">
+    <div class="identity">Every box is a vote for <b>the man I'm becoming.</b> Win the day. Don't break the chain.</div>
+    <div class="hero-row">
+      <div class="ring-wrap">
+        <svg width="98" height="98" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="42" fill="none" stroke="var(--track)" stroke-width="7"/>
+          <circle cx="48" cy="48" r="42" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="${C}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .5s"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#C9962E"/><stop offset="1" stop-color="#FFD66B"/></linearGradient></defs>
+        </svg>
+        <div class="ring-center"><div class="score">${score}</div><div class="of">of ${TOTAL}</div></div>
+      </div>
+      <div class="hero-meta">
+        <div class="status ${day.closed&&locked?'closed':''}">${statusTxt}</div>
+        <div class="pct">${pct}% habits hit</div>${stamp}
+      </div>
+    </div>
+  </div>`;
+
+  if(locked)html+=`<div class="lockbar"><span class="ic">🔒</span>
+    <div class="tx">This day is locked so a stray tap can't change it. Unlock below to edit.</div></div>`;
+
+  const wrapOpen=locked?'<div class="locked">':'';
+  const wrapClose=locked?'</div>':'';
+  html+=wrapOpen;
+
+  html+=`<div class="gate ${won?'on':''}" ${locked?'':`onclick="toggle('${GATE.id}')"`}>
+    <div class="gate-top"><span class="lbl">◆ Non-Negotiable · The Override</span></div>
+    <div class="gate-row"><div class="cb">${CHECK_SVG}</div>
+      <div class="t"><div class="q">${GATE.q}</div><div class="s">${GATE.s}</div></div></div></div>`;
+
+  SECTIONS.forEach(sec=>{
+    let done=0;const rows=sec.items.map(it=>{
+      if(it.type==='num'){const val=day.nums[it.id]||0,hit=val>=it.target;if(hit)done++;
+        return `<div class="num-row ${hit?'hit':''}">
+          <div class="q">${it.q}<span class="tgt">Target: ${it.target}${hit?' · hit ✓':''}</span></div>
+          <div class="stepper">
+            <button ${locked?'disabled':`onclick="step('${it.id}',-1)"`} aria-label="minus">−</button>
+            <span class="val">${val}</span>
+            <button ${locked?'disabled':`onclick="step('${it.id}',1)"`} aria-label="plus">+</button>
+          </div></div>`;}
+      const on=day.checks[it.id];if(on)done++;
+      return `<div class="row ${on?'done':''}" ${locked?'':`onclick="toggle('${it.id}')"`}>
+        <div class="cb">${CHECK_SVG}</div><div class="q">${it.q}</div></div>`;
+    }).join('');
+    html+=`<div class="section"><h2>${sec.name}<span class="cnt">${done}/${sec.items.length}</span></h2><div class="rows">${rows}</div></div>`;
+  });
+  html+=wrapClose;
+
+  html+='<div class="btnstack">';
+  if(!day.closed){
+    html+=`<button class="closeout" onclick="closeOut()">Close out the day</button>`;
+  }else if(locked){
+    html+=`<button class="btn-blue" onclick="unlock()">🔓 Unlock to edit</button>`;
+  }else{
+    html+=`<button class="closeout" onclick="lockDay()">🔒 Lock day</button>`;
+  }
+  html+='</div>';
+  return html;
+}
+
+function renderHistory(){
+  const keys=Object.keys(DATA.days).filter(k=>{const d=DATA.days[k];return d.closed||dayScore(d)>0||isWon(d);}).sort().reverse();
+  if(!keys.length)return `<div class="empty"><span class="big">▦</span>No days logged yet.<br>Close out today and your streak begins.</div>`;
+  return keys.map(k=>{const d=DATA.days[k];const sc=dayScore(d);const won=isWon(d);const perf=isPerfect(d);
+    const lbl=parseKey(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const cls=perf?'perfect':(won?'won':'');const tag=perf?'Perfect day':(won?'Day won':'Logged');
+    return `<div class="hcard" onclick="openDay('${k}')"><div class="hdot ${cls}">${sc}</div>
+      <div class="hmeta"><div class="hd1">${lbl}</div><div class="hd2">${tag} · ${sc}/${TOTAL} habits${d.closed?' · 🔒':' · open'}</div></div>
+      <div class="harrow">›</div></div>`;}).join('');
+}
+
+function renderReview(){
+  const days=[];for(let i=0;i<7;i++){const k=shiftDate(todayStr(),-i);if(DATA.days[k])days.push(DATA.days[k]);}
+  const logged=days.length;
+  const wonCount=days.filter(isWon).length,perfCount=days.filter(isPerfect).length;
+  const avg=logged?Math.round(days.reduce((a,d)=>a+dayScore(d),0)/logged):0;
+  const totAppt=days.reduce((a,d)=>a+(d.nums.appointments||0),0);
+  const totLi=days.reduce((a,d)=>a+(d.nums.linkedin||0),0);
+  let bars='';SCORED.forEach(it=>{let hit=0;days.forEach(d=>{if(it.type==='num'){if((d.nums[it.id]||0)>=it.target)hit++;}else if(d.checks[it.id])hit++;});
+    const p=logged?Math.round(hit/logged*100):0;const lbl=it.q.replace(/\?$/,'').replace(/&amp;/g,'&');
+    bars+=`<div class="barrow"><div class="bl">${lbl.length>30?lbl.slice(0,28)+'…':lbl}</div>
+      <div class="bartrack"><div class="barfill" style="width:${p}%"></div></div><div class="bv">${p}%</div></div>`;});
+  return `
+  <div class="eyebrow" style="margin:2px 0 12px 2px;">Sunday Review · Last 7 days</div>
+  <div class="statgrid">
+    <div class="stat"><div class="v">${wonCount}<span style="font-size:14px;color:var(--muted)">/${logged||0}</span></div><div class="k">Days won (TOP 3)</div></div>
+    <div class="stat"><div class="v">${perfCount}</div><div class="k">Perfect days</div></div>
+    <div class="stat"><div class="v plain">${avg}<span style="font-size:14px;color:var(--muted)">/${TOTAL}</span></div><div class="k">Avg habit score</div></div>
+    <div class="stat"><div class="v plain">${computeStreak()} 🔥</div><div class="k">Current streak</div></div>
+    <div class="stat"><div class="v plain">${totAppt}</div><div class="k">Appointments run</div></div>
+    <div class="stat"><div class="v plain">${totLi}</div><div class="k">LinkedIn actions</div></div>
+  </div>
+  <div class="panel"><h3>Habit hit-rate</h3>${logged?bars:'<div class="muted" style="font-size:13px">Log a few days to see your rates.</div>'}</div>
+  <div class="panel"><h3>Your data</h3><button class="btn" onclick="exportCSV()">⬇ Export all days to CSV</button>
+    <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Back this up now and then. Your record, your data, always yours.</div></div>`;
+}
+
+function exportCSV(){
+  const cols=['date','closed_out','top_three_done','habit_score','perfect',...SCORED.map(i=>i.id)];
+  let csv=cols.join(',')+'\n';
+  Object.keys(DATA.days).sort().forEach(k=>{const d=DATA.days[k];
+    const row=[k,d.closed?1:0,isWon(d)?1:0,dayScore(d),isPerfect(d)?1:0];
+    SCORED.forEach(i=>{row.push(i.type==='num'?(d.nums[i.id]||0):(d.checks[i.id]?1:0));});csv+=row.join(',')+'\n';});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='perfect-day-log-'+todayStr()+'.csv';a.click();toast('CSV exported.');
+}
+
+let toastT;
+function toast(msg,gold){const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.toggle('gold',!!gold);t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+load();
+</script>
