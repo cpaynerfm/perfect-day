@@ -300,7 +300,28 @@ function openDay(k){currentDate=k;editing=false;setTab('log');}
 function setTab(t){tab=t;['log','history','review'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===t));render();}
 function render(){document.getElementById('streakNum').textContent=computeStreak();
   const v=document.getElementById('view');
-  v.innerHTML=tab==='log'?renderLog():tab==='history'?renderHistory():renderReview();}
+  v.innerHTML=tab==='log'?renderLog():tab==='history'?renderHistory():renderReview();
+  updateBadge();}
+
+// Yesterday needs attention if it has progress (or a won gate) but was
+// never closed out. Shared by the catch-up banner and the icon badge.
+function pendingYesterday(){
+  const yk=shiftDate(todayStr(),-1),yd=DATA.days[yk];
+  return(yd&&!yd.closed&&(dayScore(yd)>0||isWon(yd)))?yk:null;
+}
+
+// App-icon badge (installed app only): nag when today is unclosed in the
+// evening (6pm — softer lead-in to the 9pm calendar ping), or when
+// yesterday was never closed out. Badges can only change while the app is
+// running, so this fires on every render and when the app goes background.
+function updateBadge(){
+  if(!('setAppBadge' in navigator))return;
+  const today=DATA.days[todayStr()];
+  const evening=new Date().getHours()>=18;
+  const need=(evening&&!(today&&today.closed))||!!pendingYesterday();
+  try{const p=need?navigator.setAppBadge(1):navigator.clearAppBadge();p&&p.catch&&p.catch(()=>{});}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')updateBadge();});
 
 function renderLog(){
   const day=getDay(currentDate);
@@ -343,6 +364,12 @@ function renderLog(){
       </div>
     </div>
   </div>`;
+
+  if(isToday){
+    const yk=pendingYesterday();
+    if(yk)html+=`<div class="lockbar" style="cursor:pointer" onclick="openDay('${yk}')"><span class="ic">⏰</span>
+        <div class="tx">Yesterday isn't closed out — tap to review it and lock it in.</div></div>`;
+  }
 
   if(locked)html+=`<div class="lockbar"><span class="ic">🔒</span>
     <div class="tx">This day is locked so a stray tap can't change it. Unlock below to edit.</div></div>`;
@@ -419,6 +446,9 @@ function renderReview(){
     <div class="stat"><div class="v plain">${totLi}</div><div class="k">LinkedIn actions</div></div>
   </div>
   <div class="panel"><h3>Habit hit-rate</h3>${logged?bars:'<div class="muted" style="font-size:13px">Log a few days to see your rates.</div>'}</div>
+  <div class="panel"><h3>Nightly reminder</h3>
+    <button class="btn" onclick="window.open('reminder.ics','_blank')">⏰ Add 9 PM reminder to Calendar</button>
+    <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Adds a daily 9:00 PM "Close out Perfect Day" alert to your phone's calendar — change the time anytime in the Calendar app. If the evening comes and the day isn't closed, the app icon also shows a badge.</div></div>
   <div class="panel"><h3>Your data</h3>
     <div style="display:flex;flex-direction:column;gap:9px">
       <button class="btn" onclick="exportBackup()">⬇ Download backup</button>

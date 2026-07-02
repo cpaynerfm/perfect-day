@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Perfect Day//Nightly Reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:nightly-closeout@perfect-day.cpaynerfm.github.io
+DTSTAMP:20260701T120000Z
+DTSTART:20260701T210000
+DURATION:PT15M
+RRULE:FREQ=DAILY
+SUMMARY:Close out Perfect Day
+DESCRIPTION:Win the day. Close out your Perfect Day log: https://cpaynerfm.github.io/perfect-day/
+URL:https://cpaynerfm.github.io/perfect-day/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Close out Perfect Day
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

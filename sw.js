@@ -2,7 +2,7 @@
 // Strategy: network-first for page loads (updates always arrive when online,
 // cached copy serves offline); cache-first for assets and fonts.
 const CACHE = 'perfect-day-v1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'reminder.ics'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put('./', copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('./'))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./')))
     );
     return;
   }
