@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-title" content="Perfect Day">
 <meta name="theme-color" content="#080C16">
 <title>Perfect Day</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -421,14 +423,15 @@ function renderReview(){
     <div style="display:flex;flex-direction:column;gap:9px">
       <button class="btn" onclick="exportBackup()">⬇ Download backup</button>
       <button class="btn" onclick="importBackup()">⬆ Restore from backup</button>
-      <button class="btn" onclick="exportCSV()">Export to CSV (spreadsheet)</button>
+      <button class="btn" onclick="exportCSV()">⬇ Export to CSV (spreadsheet)</button>
     </div>
     <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Download a backup now and then — it can restore your full record on any device. CSV is for spreadsheets only. Your record, your data, always yours.</div></div>`;
 }
 
 function downloadFile(name,content,type){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));
-  a.download=name;a.click();
+  const a=document.createElement('a');const u=URL.createObjectURL(new Blob([content],{type}));
+  a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),120000);
 }
 
 function exportCSV(){
@@ -481,4 +484,12 @@ function toast(msg,gold){const t=document.getElementById('toast');t.textContent=
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 
 load();
+
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  // when an updated service worker takes over, refresh once so open pages
+  // run the new version (data is safe: every tap is already in localStorage)
+  let hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)location.reload();else hadSW=true;});
+}
 </script>
