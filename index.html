@@ -417,8 +417,18 @@ function renderReview(){
     <div class="stat"><div class="v plain">${totLi}</div><div class="k">LinkedIn actions</div></div>
   </div>
   <div class="panel"><h3>Habit hit-rate</h3>${logged?bars:'<div class="muted" style="font-size:13px">Log a few days to see your rates.</div>'}</div>
-  <div class="panel"><h3>Your data</h3><button class="btn" onclick="exportCSV()">⬇ Export all days to CSV</button>
-    <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Back this up now and then. Your record, your data, always yours.</div></div>`;
+  <div class="panel"><h3>Your data</h3>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <button class="btn" onclick="exportBackup()">⬇ Download backup</button>
+      <button class="btn" onclick="importBackup()">⬆ Restore from backup</button>
+      <button class="btn" onclick="exportCSV()">Export to CSV (spreadsheet)</button>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Download a backup now and then — it can restore your full record on any device. CSV is for spreadsheets only. Your record, your data, always yours.</div></div>`;
+}
+
+function downloadFile(name,content,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();
 }
 
 function exportCSV(){
@@ -427,8 +437,42 @@ function exportCSV(){
   Object.keys(DATA.days).sort().forEach(k=>{const d=DATA.days[k];
     const row=[k,d.closed?1:0,isWon(d)?1:0,dayScore(d),isPerfect(d)?1:0];
     SCORED.forEach(i=>{row.push(i.type==='num'?(d.nums[i.id]||0):(d.checks[i.id]?1:0));});csv+=row.join(',')+'\n';});
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='perfect-day-log-'+todayStr()+'.csv';a.click();toast('CSV exported.');
+  downloadFile('perfect-day-log-'+todayStr()+'.csv',csv,'text/csv');toast('CSV exported.');
+}
+
+function exportBackup(){
+  const out={...DATA,exportedAt:new Date().toISOString()};
+  downloadFile('perfect-day-backup-'+todayStr()+'.json',JSON.stringify(out,null,2),'application/json');
+  toast('Backup downloaded. Keep it somewhere safe.',true);
+}
+
+function importBackup(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const b=JSON.parse(r.result);
+        if(!b||typeof b.days!=='object'||b.days===null||Array.isArray(b.days))throw new Error('bad shape');
+        const dates=Object.keys(b.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&b.days[k]&&typeof b.days[k]==='object');
+        if(!dates.length){toast('That backup file has no days in it.');return;}
+        const overlap=dates.filter(k=>DATA.days[k]).length;
+        let msg='Restore '+dates.length+' day'+(dates.length===1?'':'s')+' from this backup?';
+        if(overlap)msg+='\n\n'+overlap+' day'+(overlap===1?'':'s')+' already on this device will be replaced by the backup\'s version.';
+        if(!confirm(msg))return;
+        dates.forEach(k=>{const d=b.days[k];
+          DATA.days[k]={
+            checks:(d.checks&&typeof d.checks==='object'&&!Array.isArray(d.checks))?d.checks:{},
+            nums:(d.nums&&typeof d.nums==='object'&&!Array.isArray(d.nums))?d.nums:{},
+            closed:!!d.closed};});
+        save();render();
+        toast('Restored '+dates.length+' day'+(dates.length===1?'':'s')+' from backup. ✓',true);
+      }catch(e){toast('That doesn\'t look like a Perfect Day backup file.');}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
 }
 
 let toastT;
