@@ -274,6 +274,7 @@ function dayScore(day){let n=0;SCORED.forEach(i=>{
 function isWon(day){return !!day.checks[GATE.id];}
 function isPerfect(day){return isWon(day)&&dayScore(day)===TOTAL;}
 function isLocked(day){return day.closed&&!editing;}
+function isLogged(day){return day.closed||isWon(day)||dayScore(day)>0;}
 
 function computeStreak(){let s=0;let cur=todayStr();
   if(!(DATA.days[cur]&&isWon(DATA.days[cur])))cur=shiftDate(cur,-1);
@@ -289,9 +290,82 @@ function step(id,delta){const day=getDay(currentDate);
 function closeOut(){const day=getDay(currentDate);day.closed=true;editing=false;save();
   if(isPerfect(day))toast('★ PERFECT DAY. 16 of 16. Chain unbroken.',true);
   else if(isWon(day))toast('Day won. TOP THREE done. 🔥',true);
-  else toast('Logged. Tomorrow we go gold.');render();}
+  else toast('Logged. Tomorrow we go gold.');render();syncNow(true);}
 function unlock(){editing=true;render();toast('Unlocked. Edit freely, then lock it back.');}
-function lockDay(){editing=false;save();render();toast('🔒 Locked.');}
+function lockDay(){editing=false;save();render();toast('🔒 Locked.');syncNow(true);}
+
+// ---- Daily Brief sync ----
+// Pushes days to a private Google Sheet via an Apps Script endpoint so the
+// morning brief can read consistency without reaching into this phone. The
+// endpoint URL lives on this device only — never in the app's public source.
+// the two counted habits, by position — so renaming an id in SECTIONS can't
+// silently start reporting zeros to the brief
+const NUMH=SCORED.filter(i=>i.type==='num');
+function numVal(d,n){const it=NUMH[n];return it?(d.nums[it.id]||0):0;}
+
+function syncCfg(){if(!DATA.sync||typeof DATA.sync!=='object'||Array.isArray(DATA.sync))DATA.sync={url:'',done:{}};
+  if(!DATA.sync.done||typeof DATA.sync.done!=='object')DATA.sync.done={};return DATA.sync;}
+// read-only view, safe to call from render() without mutating DATA
+function syncView(){const s=DATA.sync&&typeof DATA.sync==='object'?DATA.sync:{};
+  return {url:s.url||'',done:s.done&&typeof s.done==='object'?s.done:{},errs:s.errs||0};}
+function syncPrint(d){return [dayScore(d),isWon(d)?1:0,d.closed?1:0].concat(NUMH.map(i=>d.nums[i.id]||0)).join('|');}
+function syncPending(){const done=syncView().done;
+  return Object.keys(DATA.days).filter(k=>{const d=DATA.days[k];
+    // a day already sent stays eligible even once it's been cleared, so
+    // emptying a mis-tapped day pushes the correction instead of leaving
+    // a stale row the brief would keep counting
+    return (isLogged(d)||done[k]!==undefined)&&done[k]!==syncPrint(d);}).sort();}
+
+let syncing=false;
+function syncNow(silent){
+  const c=syncCfg();
+  if(!c.url){if(!silent)connectSync();return;}
+  if(syncing){if(!silent)toast('Already sending…');return;}
+  let keys=syncPending();
+  if(!keys.length){
+    // nothing local is stale — offer a full resend, which is the repair path
+    // if the sheet itself was edited or damaged on the other end
+    if(!silent&&confirm('Everything has already been sent.\n\nResend your whole history to the sheet? Use this if the sheet was edited or looks wrong.')){
+      c.done={};keys=syncPending();}
+    else{if(!silent)toast('Already up to date. ✓',true);return;}
+    if(!keys.length){toast('Nothing to send yet.');return;}}
+  // snapshot what we send, so a day edited mid-flight isn't marked as sent
+  const sent={};keys.forEach(k=>{sent[k]=syncPrint(DATA.days[k]);});
+  const body={days:keys.map(k=>{const d=DATA.days[k];
+    return {date:k,closed:!!d.closed,won:isWon(d),score:dayScore(d),total:TOTAL,
+      perfect:isPerfect(d),appointments:numVal(d,0),linkedin:numVal(d,1)};})};
+  syncing=true;
+  fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(r=>r.json())
+    .then(res=>{if(!res||!res.ok)throw new Error('rejected');
+      keys.forEach(k=>{c.done[k]=sent[k];});
+      c.lastOk=todayStr();c.errs=0;save();
+      if(!silent){toast('Sent '+keys.length+' day'+(keys.length===1?'':'s')+' to your brief. ✓',true);}
+      render();})
+    .catch(()=>{
+      // a plain offline moment isn't a broken setup — don't count it
+      if(navigator.onLine!==false)c.errs=(c.errs||0)+1;
+      save();
+      if(!silent)toast('Could not reach the sync sheet — it will retry later.');
+      render();})
+    .finally(()=>{syncing=false;});
+}
+// accepts both the personal form (script.google.com/macros/s/…/exec) and the
+// Google Workspace form (script.google.com/a/macros/<domain>/s/…/exec)
+const SYNC_URL_RE=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/\s]+|macros)\/s\/[^\/\s]+\/exec$/;
+function connectSync(prefill){
+  const c=syncCfg();
+  const v=prompt('Copy the web app link from Apps Script first, then paste it here.\n\nIt ends in /exec — see SYNC-SETUP.md if you need it.',prefill!==undefined?prefill:(c.url||''));
+  if(v===null)return;
+  const u=v.trim().replace(/\/+$/,'');
+  if(!u){disconnectSync();return;}
+  if(!SYNC_URL_RE.test(u)){
+    toast('That link should start with script.google.com and end in /exec.');
+    // hand the value back rather than making him go find it again
+    setTimeout(()=>connectSync(u),1800);return;}
+  c.url=u;c.done={};save();render();syncNow(false);
+}
+function disconnectSync(){const c=syncCfg();c.url='';c.done={};save();render();toast('Brief sync disconnected.');}
 
 function goDate(n){currentDate=shiftDate(currentDate,n);editing=false;render();}
 function goToday(){currentDate=todayStr();editing=false;render();}
@@ -414,7 +488,7 @@ function renderLog(){
 }
 
 function renderHistory(){
-  const keys=Object.keys(DATA.days).filter(k=>{const d=DATA.days[k];return d.closed||dayScore(d)>0||isWon(d);}).sort().reverse();
+  const keys=Object.keys(DATA.days).filter(k=>isLogged(DATA.days[k])).sort().reverse();
   if(!keys.length)return `<div class="empty"><span class="big">▦</span>No days logged yet.<br>Close out today and your streak begins.</div>`;
   return keys.map(k=>{const d=DATA.days[k];const sc=dayScore(d);const won=isWon(d);const perf=isPerfect(d);
     const lbl=parseKey(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -435,6 +509,22 @@ function renderReview(){
     const p=logged?Math.round(hit/logged*100):0;const lbl=it.q.replace(/\?$/,'').replace(/&amp;/g,'&');
     bars+=`<div class="barrow"><div class="bl">${lbl.length>30?lbl.slice(0,28)+'…':lbl}</div>
       <div class="bartrack"><div class="barfill" style="width:${p}%"></div></div><div class="bv">${p}%</div></div>`;});
+  // built before the return so a fault here can never blank the whole tab
+  // (which would take the backup/restore buttons with it)
+  let syncPanel='';
+  try{
+    const sv=syncView(),p=sv.url?syncPending().length:0,stuck=sv.errs>=2&&p>0;
+    syncPanel=`<div class="panel"><h3>Daily brief sync</h3>`+(sv.url
+      ? `<div style="display:flex;flex-direction:column;gap:9px">
+           <button class="btn" onclick="syncNow(false)">↻ Sync now${p?' ('+p+' waiting)':''}</button>
+           <button class="btn" onclick="disconnectSync()">Disconnect</button></div>
+         <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${stuck
+             ?'⚠️ Can\'t reach the sheet, so '+p+' day'+(p===1?' is':'s are')+' still waiting. Days are safe on this phone. If it keeps failing, re-check the web app link.'
+             :'Connected ✓ '+(p?p+' day'+(p===1?'':'s')+' waiting to send.':'Everything sent.')} Days go to your private Google Sheet when you close out, so your morning brief can report your consistency.</div>`
+      : `<button class="btn" onclick="connectSync()">🔗 Connect to my morning brief</button>
+         <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Not connected. Once connected, each closed-out day is sent to your private Google Sheet so your morning brief can track your streak and hit rate.</div>`)+`</div>`;
+  }catch(e){syncPanel='';}
+
   return `
   <div class="eyebrow" style="margin:2px 0 12px 2px;">Sunday Review · Last 7 days</div>
   <div class="statgrid">
@@ -449,6 +539,7 @@ function renderReview(){
   <div class="panel"><h3>Nightly reminder</h3>
     <button class="btn" onclick="window.open('reminder.ics','_blank')">⏰ Add 9 PM reminder to Calendar</button>
     <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">Adds a daily 9:00 PM "Close out Perfect Day" alert to your phone's calendar — change the time anytime in the Calendar app. If the evening comes and the day isn't closed, the app icon also shows a badge.</div></div>
+  ${syncPanel}
   <div class="panel"><h3>Your data</h3>
     <div style="display:flex;flex-direction:column;gap:9px">
       <button class="btn" onclick="exportBackup()">⬇ Download backup</button>
@@ -474,7 +565,10 @@ function exportCSV(){
 }
 
 function exportBackup(){
-  const out={...DATA,exportedAt:new Date().toISOString()};
+  // strip sync: the endpoint URL is a write key for the sheet and restore
+  // ignores it anyway, so it must never travel inside a backup file
+  const {sync,...rest}=DATA;
+  const out={...rest,exportedAt:new Date().toISOString()};
   downloadFile('perfect-day-backup-'+todayStr()+'.json',JSON.stringify(out,null,2),'application/json');
   toast('Backup downloaded. Keep it somewhere safe.',true);
 }
@@ -514,6 +608,8 @@ function toast(msg,gold){const t=document.getElementById('toast');t.textContent=
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 
 load();
+// catch up anything that failed to send earlier (offline, closed too fast)
+setTimeout(()=>syncNow(true),1500);
 
 if('serviceWorker' in navigator){
   addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
