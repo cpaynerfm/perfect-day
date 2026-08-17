@@ -10,8 +10,11 @@
  * Setup: see SYNC-SETUP.md
  */
 const SHEET_NAME = 'Log';
+// New columns go on the END. Inserting one in the middle would leave every
+// row written before the change misaligned under the new headers.
 const HEADERS = ['date', 'closed_out', 'top_three_done', 'habit_score', 'habit_total',
-                 'perfect_day', 'appointments', 'linkedin_actions', 'synced_at'];
+                 'perfect_day', 'appointments', 'linkedin_actions', 'synced_at',
+                 'set_top_three_for_next_day'];
 
 function doPost(e) {
   // Apps Script runs web-app requests concurrently. Without this lock two
@@ -41,7 +44,8 @@ function doPost(e) {
       if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.date))) return;
       const row = [String(d.date), d.closed ? 1 : 0, d.won ? 1 : 0,
                    Number(d.score) || 0, Number(d.total) || 0, d.perfect ? 1 : 0,
-                   Number(d.appointments) || 0, Number(d.linkedin) || 0, new Date()];
+                   Number(d.appointments) || 0, Number(d.linkedin) || 0, new Date(),
+                   d.setTopThree ? 1 : 0];
       const i = dates.indexOf(String(d.date));
       if (i >= 0) {
         sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
@@ -75,6 +79,11 @@ function getSheet() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else {
+    // bring the header row forward when columns are added to an existing sheet
+    const cur = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    const match = HEADERS.every(function (h, i) { return String(cur[i]) === h; });
+    if (!match) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   }
   // Keep column A as literal text. Left as a date value, Sheets reformats
   // '2026-08-14' to the locale display ('8/14/2026'), the existing-row lookup

@@ -302,13 +302,18 @@ function lockDay(){editing=false;save();render();toast('🔒 Locked.');syncNow(t
 // silently start reporting zeros to the brief
 const NUMH=SCORED.filter(i=>i.type==='num');
 function numVal(d,n){const it=NUMH[n];return it?(d.nums[it.id]||0):0;}
+// "Wrote down tomorrow's TOP THREE" — logged on the night it's written, so it
+// reports on the NEXT morning. The brief reads yesterday's row to know whether
+// today's three were set.
+const SET3=SCORED.find(i=>i.id==='wrote_top3');
+function setThree(d){return SET3&&d.checks[SET3.id]?1:0;}
 
 function syncCfg(){if(!DATA.sync||typeof DATA.sync!=='object'||Array.isArray(DATA.sync))DATA.sync={url:'',done:{}};
   if(!DATA.sync.done||typeof DATA.sync.done!=='object')DATA.sync.done={};return DATA.sync;}
 // read-only view, safe to call from render() without mutating DATA
 function syncView(){const s=DATA.sync&&typeof DATA.sync==='object'?DATA.sync:{};
   return {url:s.url||'',done:s.done&&typeof s.done==='object'?s.done:{},errs:s.errs||0};}
-function syncPrint(d){return [dayScore(d),isWon(d)?1:0,d.closed?1:0].concat(NUMH.map(i=>d.nums[i.id]||0)).join('|');}
+function syncPrint(d){return [dayScore(d),isWon(d)?1:0,d.closed?1:0,setThree(d)].concat(NUMH.map(i=>d.nums[i.id]||0)).join('|');}
 function syncPending(){const done=syncView().done;
   return Object.keys(DATA.days).filter(k=>{const d=DATA.days[k];
     // a day already sent stays eligible even once it's been cleared, so
@@ -333,7 +338,8 @@ function syncNow(silent){
   const sent={};keys.forEach(k=>{sent[k]=syncPrint(DATA.days[k]);});
   const body={days:keys.map(k=>{const d=DATA.days[k];
     return {date:k,closed:!!d.closed,won:isWon(d),score:dayScore(d),total:TOTAL,
-      perfect:isPerfect(d),appointments:numVal(d,0),linkedin:numVal(d,1)};})};
+      perfect:isPerfect(d),appointments:numVal(d,0),linkedin:numVal(d,1),
+      setTopThree:setThree(d)};})};
   syncing=true;
   fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
     .then(r=>r.json())

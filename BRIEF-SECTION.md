@@ -29,13 +29,26 @@ One row per logged day, written by the Perfect Day app when he closes a day out.
 | `appointments` | Appointments run that day |
 | `linkedin_actions` | LinkedIn outbound actions that day |
 | `synced_at` | When the app last wrote the row — ignore for reporting |
+| `set_top_three_for_next_day` | 1 if, that night, he wrote down the TOP THREE **for the following day** |
 
 **A row exists only for days he logged.** Missing dates are days he did not
 log — that absence is the signal, not a gap to smooth over.
 
-**`top_three_done` means executed, not planned.** The sheet currently cannot
-tell you whether he *set* three goals for the day — only whether he got them
-done. Don't imply otherwise.
+**`top_three_done` means executed, not planned** — whether he got that day's
+three done.
+
+### ⚠️ The one rule that is easy to get wrong
+
+`set_top_three_for_next_day` is recorded on the night it happens, but it
+describes the *next* morning. **To report whether today's three are set, read
+YESTERDAY's row.** Reading today's row answers a different question and will
+call him out on the wrong day.
+
+- Yesterday's row has `set_top_three_for_next_day` = 1 → today's three are set.
+- Yesterday's row has 0 → they are not. Say so.
+- Yesterday has no row, or the cell is blank → unknown, not a failure. Blank
+  means the day was logged before this column existed. Never report unknown
+  as a miss.
 
 ## 3. Why this is Section Zero, not a stats block
 
@@ -52,6 +65,11 @@ start skipping the section. Measure the drift itself instead.
 
 Keep it to three or four spoken lines. This runs at the top of the brief, so it
 must be fast, factual, and free of lecturing.
+
+**TODAY'S THREE.** Lead with this. Using **yesterday's** row per the rule
+above: if they were set, say they are already written and waiting. If they were
+not, say that straight — he set no three for today. If unknown, skip this line
+entirely rather than guessing.
 
 **LAST LOGGED.** How many days since the most recent row. If it is zero or one
 day, say the chain is current. Otherwise state the number of days plainly.
