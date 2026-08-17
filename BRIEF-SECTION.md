@@ -1,41 +1,80 @@
-# Section for Payne's Daily Brief
+# Handoff: wiring the habit log into Payne's Daily Brief
 
-Paste this into the Daily Brief task prompt, replacing the current
-"SECTION FOUR — DWB OPS SNAPSHOT" placeholder block.
-
-Do this only after the sync is connected and you can see rows in the sheet
-(see SYNC-SETUP.md). Until then the brief will correctly report that no data
-is synced.
+Give this whole file to whoever is editing the brief. It is self-contained.
 
 ---
 
-**SECTION FOUR — THE CHAIN**
+## 1. Where the data is
 
-Open the Google Sheet titled "Perfect Day — Habit Log" in Google Drive and read the tab named
-Log. Do not use web search for this section. Each row is one logged day with these columns:
-date, closed_out, top_three_done, habit_score, habit_total, perfect_day, appointments,
-linkedin_actions. A day is "won" when top_three_done is one. A "perfect day" is when
-perfect_day is one.
+- **Google Sheet name:** `Perfect day log` (in the user's Drive, owned by him)
+- **Tab to read:** `Log` — *not* `Sheet1`, which is the empty default tab
+- The brief already runs with Drive access, so it can open this directly.
+  **Do not web-search for any of it.** If the sheet or the `Log` tab can't be
+  found, say so and move on — never estimate.
+- If name-matching proves flaky, the user can paste the spreadsheet ID from the
+  sheet's URL. Keep that ID out of any public repo.
 
-Report these, in this order, in the same spoken-word style as the rest of the brief:
+## 2. What the columns mean
 
-STREAK. Count backward from yesterday and report how many consecutive days were won. If
-yesterday was not won, the streak is zero — say so plainly.
+One row per logged day, written by the Perfect Day app when he closes a day out.
 
-YESTERDAY. State whether the day was closed out, whether the top three were done, and the
-habit score out of the total.
+| Column | Meaning |
+|---|---|
+| `date` | The day, as text `YYYY-MM-DD` |
+| `closed_out` | 1 if he formally closed the day out |
+| `top_three_done` | 1 if he **executed** his TOP THREE that day |
+| `habit_score` | Habits hit that day |
+| `habit_total` | Habits possible (currently 16) |
+| `perfect_day` | 1 only if top three done **and** all 16 habits hit |
+| `appointments` | Appointments run that day |
+| `linkedin_actions` | LinkedIn outbound actions that day |
+| `synced_at` | When the app last wrote the row — ignore for reporting |
 
-THE LAST SEVEN DAYS. How many days were won, how many were perfect days, and the average
-habit score out of the total.
+**A row exists only for days he logged.** Missing dates are days he did not
+log — that absence is the signal, not a gap to smooth over.
 
-THE NUMBERS. Total appointments run and total LinkedIn outbound actions across those seven
-days.
+**`top_three_done` means executed, not planned.** The sheet currently cannot
+tell you whether he *set* three goals for the day — only whether he got them
+done. Don't imply otherwise.
 
-STRAIGHT TALK. One sentence. If the chain is intact, say so and name the number. If yesterday
-was missed or left unclosed, say that directly, without softening it and without a pep talk.
+## 3. Why this is Section Zero, not a stats block
 
-If the sheet cannot be found, or has no rows dated within the last seven days, write exactly:
-"No habit data synced." Then move on. Never estimate, infer, or invent any number in this
-section.
+This section exists to answer one question before the day starts: **am I
+drifting?** Design it as a mirror, not a dashboard.
 
----
+Critically, **do not build it around a streak or a "last 7 days" window.** As
+of 16 August 2026 the real data is 7 logged days spread across 39 days, with
+the most recent 10 days ago — so a streak reads zero and a 7-day window is
+empty. Those framings would print nothing but goose eggs every morning and he'd
+start skipping the section. Measure the drift itself instead.
+
+## 4. What to report
+
+Keep it to three or four spoken lines. This runs at the top of the brief, so it
+must be fast, factual, and free of lecturing.
+
+**LAST LOGGED.** How many days since the most recent row. If it is zero or one
+day, say the chain is current. Otherwise state the number of days plainly.
+
+**RECENT RATE.** How many of the last thirty days have a row. Say it as a
+count, for example "four of the last thirty days logged."
+
+**WHEN HE SHOWS UP.** Across those logged days: how many had `top_three_done`
+equal to one, and the average `habit_score` out of `habit_total`. This is the
+counterweight — it reports the quality of the days he does log.
+
+**ONE LINE OF STRAIGHT TALK.** No pep talk, no scolding. If he is current, name
+it and move on. If he has drifted, say the number of days and stop. The number
+is the message.
+
+If the `Log` tab has no rows at all, write exactly `No habit data synced.` and
+move on.
+
+## 5. Tone
+
+Same rules as the rest of the brief: spoken-word style for text-to-speech, no
+markdown symbols, section header in capitals. Spell out numbers as words —
+"nine point three out of sixteen," not "9.3/16."
+
+Because this lands first thing every morning, resist the urge to grow it. If a
+deeper breakdown is ever wanted, it belongs later in the brief, not here.

@@ -11,8 +11,10 @@ brief reads from.
 ## Step 1 — Make the sheet
 
 1. Go to **https://sheets.new** (this creates a blank Google Sheet).
-2. Click the title at the top left and name it exactly:
-   **Perfect Day — Habit Log**
+2. Click the title at the top left and give it a name you'll recognise — the
+   current one is **Perfect day log**. Whatever you choose, the brief has to be
+   told that exact name, so if you rename the sheet later, update the brief too.
+   The script writes into a tab called **Log**, which it creates by itself.
 
 ## Step 2 — Add the code
 
